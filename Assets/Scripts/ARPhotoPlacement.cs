@@ -24,23 +24,65 @@ public class ARPhotoPlacement : MonoBehaviour
         if (Input.touchCount == 0)
             return;
 
-        Touch touch = Input.GetTouch(0);
+        // TWO FINGERS = RESIZE
+        if (Input.touchCount == 2 && placedPhoto != null)
+        {
+            Touch touch0 = Input.GetTouch(0);
+            Touch touch1 = Input.GetTouch(1);
 
-        if (touch.phase != TouchPhase.Began)
+            Vector2 touch0Previous =
+                touch0.position - touch0.deltaPosition;
+
+            Vector2 touch1Previous =
+                touch1.position - touch1.deltaPosition;
+
+            float previousDistance =
+                Vector2.Distance(touch0Previous, touch1Previous);
+
+            float currentDistance =
+                Vector2.Distance(touch0.position, touch1.position);
+
+            float difference =
+                currentDistance - previousDistance;
+
+            float scaleAmount = difference * 0.001f;
+
+            Vector3 newScale =
+                placedPhoto.transform.localScale +
+                Vector3.one * scaleAmount;
+
+            newScale.x = Mathf.Clamp(newScale.x, 0.2f, 3.0f);
+            newScale.y = Mathf.Clamp(newScale.y, 0.2f, 3.0f);
+            newScale.z = Mathf.Clamp(newScale.z, 0.2f, 3.0f);
+
+            placedPhoto.transform.localScale = newScale;
+
+            return;
+        }
+
+        // ONLY ONE FINGER SHOULD MOVE / PLACE
+        if (Input.touchCount != 1)
             return;
 
-        Debug.Log("SCREEN TAP DETECTED at: " + touch.position);
+        Touch touch = Input.GetTouch(0);
 
-        if (raycastManager.Raycast(touch.position, hits, TrackableType.PlaneWithinPolygon | TrackableType.PlaneEstimated))
+        if (touch.phase != TouchPhase.Began &&
+            touch.phase != TouchPhase.Moved)
+            return;
+
+        if (raycastManager.Raycast(
+            touch.position,
+            hits,
+            TrackableType.PlaneWithinPolygon |
+            TrackableType.PlaneEstimated))
         {
-            Debug.Log("PLANE HIT DETECTED");
-
             Pose hitPose = hits[0].pose;
 
             Vector3 photoPosition = hitPose.position;
             photoPosition.y += 0.5f;
 
-            Vector3 lookDirection = Camera.main.transform.position - photoPosition;
+            Vector3 lookDirection =
+                Camera.main.transform.position - photoPosition;
 
             lookDirection.y = 0;
 
@@ -49,18 +91,26 @@ public class ARPhotoPlacement : MonoBehaviour
 
             if (placedPhoto == null)
             {
-                Debug.Log("CREATING PHOTO PREFAB");
-                placedPhoto = Instantiate(photoPrefab, photoPosition, photoRotation);
+                if (touch.phase == TouchPhase.Began)
+                {
+                    Debug.Log("CREATING PHOTO PREFAB");
+
+                    placedPhoto = Instantiate(
+                        photoPrefab,
+                        photoPosition,
+                        photoRotation
+                    );
+                }
             }
             else
             {
-                Debug.Log("MOVING EXISTING PHOTO");
-                placedPhoto.transform.SetPositionAndRotation(photoPosition, photoRotation);
+                Debug.Log("MOVING PHOTO");
+
+                placedPhoto.transform.SetPositionAndRotation(
+                    photoPosition,
+                    photoRotation
+                );
             }
-        }
-        else
-        {
-            Debug.Log("TAP DID NOT HIT A DETECTED PLANE");
         }
     }
 }
