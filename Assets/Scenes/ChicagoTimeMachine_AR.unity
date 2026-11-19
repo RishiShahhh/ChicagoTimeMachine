@@ -1271,7 +1271,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ARPhotoPlacement
   raycastManager: {fileID: 221913600}
-  photoPrefab: {fileID: 3812925701401714776, guid: ba77bef75d71d43cf87d96bb4f2e8ab4, type: 3}
+  photoPrefab: {fileID: 4667627577051977565, guid: 41b5fbf0384a742899dc28a39a62fe93, type: 3}
 --- !u!4 &1139956567
 Transform:
   m_ObjectHideFlags: 0

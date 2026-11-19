@@ -45,20 +45,21 @@ public class ARPhotoPlacement : MonoBehaviour
             float difference =
                 currentDistance - previousDistance;
 
-            float scaleAmount = difference * 0.001f;
+            float scaleAmount = difference * 0.0001f;
 
             Vector3 newScale =
                 placedPhoto.transform.localScale +
                 Vector3.one * scaleAmount;
 
-            newScale.x = Mathf.Clamp(newScale.x, 0.2f, 3.0f);
-            newScale.y = Mathf.Clamp(newScale.y, 0.2f, 3.0f);
-            newScale.z = Mathf.Clamp(newScale.z, 0.2f, 3.0f);
+            newScale.x = Mathf.Clamp(newScale.x, 0.001f, 0.1f);
+            newScale.y = Mathf.Clamp(newScale.y, 0.001f, 0.1f);
+            newScale.z = Mathf.Clamp(newScale.z, 0.001f, 0.1f);
 
             placedPhoto.transform.localScale = newScale;
 
             return;
         }
+        
 
         // ONLY ONE FINGER SHOULD MOVE / PLACE
         if (Input.touchCount != 1)
