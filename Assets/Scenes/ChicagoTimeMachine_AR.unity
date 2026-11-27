@@ -929,6 +929,7 @@ GameObject:
   - component: {fileID: 989324464}
   - component: {fileID: 989324469}
   - component: {fileID: 989324470}
+  - component: {fileID: 989324471}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1130,7 +1131,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 20
+  far clip plane: 1000
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -1205,6 +1206,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e1f909e73f0c401381ba106b0c1ec4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ARCameraDebug
+--- !u!114 &989324471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989324462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b15f82cc229284894964d2d30806969d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.ARFoundation::UnityEngine.XR.ARFoundation.AROcclusionManager
+  m_HumanSegmentationStencilMode: 1
+  m_HumanSegmentationDepthMode: 1
+  m_EnvironmentDepthMode: 0
+  m_EnvironmentDepthTemporalSmoothing: 1
+  m_OcclusionPreferenceMode: 1
 --- !u!1 &1015664344
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,7 +1289,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ARPhotoPlacement
   raycastManager: {fileID: 221913600}
-  photoPrefab: {fileID: 4667627577051977565, guid: 41b5fbf0384a742899dc28a39a62fe93, type: 3}
+  photoPrefab: {fileID: 5100000000000000001, guid: 106974562cd248c2a80fdba4979e8555, type: 3}
 --- !u!4 &1139956567
 Transform:
   m_ObjectHideFlags: 0

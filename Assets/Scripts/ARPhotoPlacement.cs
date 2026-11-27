@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
@@ -8,9 +9,18 @@ public class ARPhotoPlacement : MonoBehaviour
     public ARRaycastManager raycastManager;
     public GameObject photoPrefab;
 
+    // Height above the tapped surface (0 = sitting on it).
+    public float placementHeight = 0f;
+
+    // Pinch limits, relative to the size the object was placed at.
+    public float minScaleMultiplier = 0.2f;
+    public float maxScaleMultiplier = 250f;
+
     private GameObject placedPhoto;
+    private Vector3 placedScale;
 
     private static List<ARRaycastHit> hits = new List<ARRaycastHit>();
+    private static List<RaycastResult> uiHits = new List<RaycastResult>();
 
     void Start()
     {
@@ -21,10 +31,33 @@ public class ARPhotoPlacement : MonoBehaviour
 
     void Update()
     {
+        // While standing inside the life-size model, keep it where it is.
+        if (QuadEras.IsInside)
+            return;
+
+#if UNITY_EDITOR
+        // Mouse controls for testing in XR Simulation:
+        // click to place, drag to move, scroll to resize.
+        if (Input.touchCount == 0)
+        {
+            // Scroll resizes; hold Shift while scrolling to rotate.
+            if (placedPhoto != null && Input.mouseScrollDelta.y != 0)
+            {
+                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                    RotateBy(Input.mouseScrollDelta.y * 10f);
+                else
+                    ScaleBy(1f + Input.mouseScrollDelta.y * 0.1f);
+            }
+
+            if (Input.GetMouseButton(0) && !IsOverUI(Input.mousePosition))
+                PlaceOrMove(Input.mousePosition, Input.GetMouseButtonDown(0));
+            return;
+        }
+#endif
         if (Input.touchCount == 0)
             return;
 
-        // TWO FINGERS = RESIZE
+        // TWO FINGERS = RESIZE (pinch) AND ROTATE (twist)
         if (Input.touchCount == 2 && placedPhoto != null)
         {
             Touch touch0 = Input.GetTouch(0);
@@ -42,24 +75,17 @@ public class ARPhotoPlacement : MonoBehaviour
             float currentDistance =
                 Vector2.Distance(touch0.position, touch1.position);
 
-            float difference =
-                currentDistance - previousDistance;
+            if (previousDistance > 0f)
+                ScaleBy(currentDistance / previousDistance);
 
-            float scaleAmount = difference * 0.0001f;
-
-            Vector3 newScale =
-                placedPhoto.transform.localScale +
-                Vector3.one * scaleAmount;
-
-            newScale.x = Mathf.Clamp(newScale.x, 0.001f, 0.1f);
-            newScale.y = Mathf.Clamp(newScale.y, 0.001f, 0.1f);
-            newScale.z = Mathf.Clamp(newScale.z, 0.001f, 0.1f);
-
-            placedPhoto.transform.localScale = newScale;
+            // Twisting the fingers clockwise turns the model clockwise.
+            float twist = Vector2.SignedAngle(
+                touch1Previous - touch0Previous,
+                touch1.position - touch0.position);
+            RotateBy(-twist);
 
             return;
         }
-        
 
         // ONLY ONE FINGER SHOULD MOVE / PLACE
         if (Input.touchCount != 1)
@@ -71,8 +97,17 @@ public class ARPhotoPlacement : MonoBehaviour
             touch.phase != TouchPhase.Moved)
             return;
 
+        // Touches on the on-screen slider shouldn't move the model.
+        if (IsOverUI(touch.position))
+            return;
+
+        PlaceOrMove(touch.position, touch.phase == TouchPhase.Began);
+    }
+
+    void PlaceOrMove(Vector2 screenPosition, bool justStarted)
+    {
         if (raycastManager.Raycast(
-            touch.position,
+            screenPosition,
             hits,
             TrackableType.PlaneWithinPolygon |
             TrackableType.PlaneEstimated))
@@ -80,7 +115,7 @@ public class ARPhotoPlacement : MonoBehaviour
             Pose hitPose = hits[0].pose;
 
             Vector3 photoPosition = hitPose.position;
-            photoPosition.y += 0.5f;
+            photoPosition.y += placementHeight;
 
             Vector3 lookDirection =
                 Camera.main.transform.position - photoPosition;
@@ -92,7 +127,7 @@ public class ARPhotoPlacement : MonoBehaviour
 
             if (placedPhoto == null)
             {
-                if (touch.phase == TouchPhase.Began)
+                if (justStarted)
                 {
                     Debug.Log("CREATING PHOTO PREFAB");
 
@@ -101,17 +136,39 @@ public class ARPhotoPlacement : MonoBehaviour
                         photoPosition,
                         photoRotation
                     );
+                    placedScale = placedPhoto.transform.localScale;
                 }
             }
             else
             {
-                Debug.Log("MOVING PHOTO");
-
-                placedPhoto.transform.SetPositionAndRotation(
-                    photoPosition,
-                    photoRotation
-                );
+                // Keep the current rotation so a twist isn't undone by a drag.
+                placedPhoto.transform.position = photoPosition;
             }
         }
+    }
+
+    // Multiply the current size, kept within the min/max multipliers.
+    void ScaleBy(float factor)
+    {
+        float current = placedPhoto.transform.localScale.x / placedScale.x;
+        float next = Mathf.Clamp(current * factor, minScaleMultiplier, maxScaleMultiplier);
+        placedPhoto.transform.localScale = placedScale * next;
+    }
+
+    // Turn around the vertical axis, in degrees (positive = clockwise from above).
+    void RotateBy(float degrees)
+    {
+        placedPhoto.transform.Rotate(0f, degrees, 0f, Space.World);
+    }
+
+    static bool IsOverUI(Vector2 screenPosition)
+    {
+        if (EventSystem.current == null)
+            return false;
+
+        PointerEventData pointer = new PointerEventData(EventSystem.current) { position = screenPosition };
+        uiHits.Clear();
+        EventSystem.current.RaycastAll(pointer, uiHits);
+        return uiHits.Count > 0;
     }
 }
