@@ -1,4 +1,4 @@
-# Chicago Time Machine
+# UIC Time Machine
 
 An interactive augmented reality (AR) application that allows users to explore how the University of Illinois Chicago campus has changed over time.
 
@@ -9,7 +9,7 @@ An interactive augmented reality (AR) application that allows users to explore h
 
 ## Project Overview
 
-Chicago Time Machine is an augmented reality application for iPhone that allows users to experience the history of the UIC campus through interactive 3D models.
+UIC Time Machine is an augmented reality application for iPhone that allows users to experience the history of the UIC campus through interactive 3D models.
 
 The objective of this project is to make campus history more accessible and engaging. Instead of only viewing historical photographs, users can interact with a 3D representation of the campus, compare different time periods, and explore historical locations at life size.
 
@@ -132,7 +132,7 @@ XR Simulation settings and environments are intended for local testing and shoul
 
 ## Results and Future Improvements
 
-The current version of Chicago Time Machine allows users to explore the UIC Quad through historical and present day 3D models. The application combines augmented reality, interactive navigation, historical photographs, and educational information into a single experience.
+The current version of UIC Time Machine allows users to explore the UIC Quad through historical and present day 3D models. The application combines augmented reality, interactive navigation, historical photographs, and educational information into a single experience.
 
 Future development includes expanding the application to additional campus locations.
 
