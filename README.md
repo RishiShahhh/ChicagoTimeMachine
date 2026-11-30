@@ -32,19 +32,19 @@ The following screenshots were captured using Unity XR Simulation.
 
 ### 1960s Great Court
 
-![1960s Great Court](screenshots/great-court-1960s.png)
+![1960s Great Court](screenshots/great%20court.png)
 
 Historical 3D model of the UIC campus with interactive information markers.
 
 ### Present Day UIC Quad
 
-![Present Day UIC Quad](screenshots/uic-quad-today.png)
+![Present Day UIC Quad](screenshots/the%20quad.png)
 
 Present day campus model showing how the Quad has changed over time.
 
 ### Step Inside Mode
 
-![Step Inside Mode](screenshots/step-inside.png)
+![Step Inside Mode](screenshots/step%20inside.png)
 
 Life size exploration of the Great Court with mini map navigation and historical photograph guidance.
 
