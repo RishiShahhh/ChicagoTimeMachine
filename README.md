@@ -28,7 +28,25 @@ The application currently focuses on the UIC Quad, allowing users to switch betw
 
 ## Project Screenshots
 
-<!-- Add screenshots of the application here. -->
+The following screenshots were captured using Unity XR Simulation.
+
+### 1960s Great Court
+
+![1960s Great Court](screenshots/great-court-1960s.png)
+
+Historical 3D model of the UIC campus with interactive information markers.
+
+### Present Day UIC Quad
+
+![Present Day UIC Quad](screenshots/uic-quad-today.png)
+
+Present day campus model showing how the Quad has changed over time.
+
+### Step Inside Mode
+
+![Step Inside Mode](screenshots/step-inside.png)
+
+Life size exploration of the Great Court with mini map navigation and historical photograph guidance.
 
 ## Development Process
 
