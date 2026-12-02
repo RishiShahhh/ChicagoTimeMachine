@@ -1290,6 +1290,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ARPhotoPlacement
   raycastManager: {fileID: 221913600}
   photoPrefab: {fileID: 5100000000000000001, guid: 106974562cd248c2a80fdba4979e8555, type: 3}
+  placementHeight: 0
+  minScaleMultiplier: 0.2
+  maxScaleMultiplier: 250
   places:
   - name: UIC Quad
     prefab: {fileID: 5100000000000000001, guid: 106974562cd248c2a80fdba4979e8555, type: 3}

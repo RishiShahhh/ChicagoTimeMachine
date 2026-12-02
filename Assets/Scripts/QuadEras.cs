@@ -212,8 +212,24 @@ public class QuadEras : MonoBehaviour
     void ToggleChanges()
     {
         highlighting = !highlighting;
-        Paint(only1960s, RemovedColor);
-        Paint(onlyToday, AddedColor);
+
+        if (site == QuadPointsOfInterest.Site.CDRLC)
+        {
+            Transform removed = instance1960s.transform.Find("Highlight_Removed");
+            Transform added = instancePresentDay.transform.Find("Highlight_Added");
+
+            if (removed != null)
+                removed.gameObject.SetActive(highlighting);
+
+            if (added != null)
+                added.gameObject.SetActive(highlighting);
+        }
+        else
+        {
+            Paint(only1960s, RemovedColor);
+            Paint(onlyToday, AddedColor);
+        }
+
         UpdateLabels();
     }
 
@@ -238,6 +254,10 @@ public class QuadEras : MonoBehaviour
     // was removed (1960s only) or added (today only).
     void FindChanges()
     {
+
+        if (site == QuadPointsOfInterest.Site.CDRLC)
+            return;
+
         List<Renderer> old = Parts(instance1960s);
         List<Renderer> now = Parts(instancePresentDay);
 
@@ -307,7 +327,14 @@ public class QuadEras : MonoBehaviour
             // Grow to life size, then slide the model so the middle of the
             // court is right under the user.
             Vector3 camera = Camera.main.transform.position;
-            transform.localScale = Vector3.one / tabletopFactor;
+            if (site == QuadPointsOfInterest.Site.CDRLC)
+            {
+                transform.localScale = Vector3.one * (100f / tabletopWidth);
+            }
+            else
+            {
+                transform.localScale = Vector3.one / tabletopFactor;
+            }
             Vector3 center = transform.TransformPoint(courtCenterLocal);
             transform.position += new Vector3(camera.x - center.x, 0f, camera.z - center.z);
             StandOnGround(camera);
@@ -372,11 +399,20 @@ public class QuadEras : MonoBehaviour
     float ModelGroundHeight(Vector3 camera)
     {
         if (!collidersAdded)
-        {
-            foreach (MeshFilter mesh in content.GetComponentsInChildren<MeshFilter>(true))
-                mesh.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
-            collidersAdded = true;
-        }
+            {
+                foreach (MeshFilter mesh in content.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mesh.name.StartsWith("Highlight_") ||
+                        mesh.name.StartsWith("Green_Part"))
+                        continue;
+
+                    if (mesh.sharedMesh != null)
+                        mesh.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
+                }
+
+                collidersAdded = true;
+            }
+
         Physics.SyncTransforms();
 
         float ground = transform.position.y;
@@ -419,6 +455,19 @@ public class QuadEras : MonoBehaviour
     // places). Falls back to the middle of the whole model.
     void FindCourtCenter()
     {
+
+        if (site == QuadPointsOfInterest.Site.CDRLC)
+        {
+            Transform lookout = instance1960s.transform.Find("SITE_lookout");
+
+            if (lookout != null)
+            {
+                courtCenterLocal = transform.InverseTransformPoint(
+                    lookout.position);
+                return;
+            }
+        }
+
         Bounds ring = new Bounds();
         bool found = false;
         foreach (Renderer part in content.GetComponentsInChildren<Renderer>(true))
