@@ -24,8 +24,17 @@ public class QuadPointsOfInterest : MonoBehaviour
         public Button marker;
     }
 
+    public enum Site { UICQuad, CDRLC }
+
+    Place[] places;
+
+    static Place[] PlacesFor(Site site)
+    {
+        return site == Site.CDRLC ? CDRLCPlaces() : QuadPlaces();
+    }
+
     // Card text is a draft: check it against UIC Archives before the exhibition.
-    readonly Place[] places =
+    static Place[] QuadPlaces() => new[]
     {
         new Place
         {
@@ -60,6 +69,45 @@ public class QuadPointsOfInterest : MonoBehaviour
         },
     };
 
+    // A place found in only one era gets a marker only in that era.
+    // Card text is a draft: check it with UIC before the exhibition.
+    static Place[] CDRLCPlaces() => new[]
+    {
+        new Place
+        {
+            title = "Parking Lot",
+            objectName = "LOT_asphalt",
+            text1960s = "Before the CDRLC, this corner of campus was a surface parking lot. Tap Show Changes to see what replaced it.",
+        },
+        new Place
+        {
+            title = "CDRLC",
+            objectName = "CDRLC_roof",
+            textToday = "The Computer Design Research and Learning Center was built on the old parking lot. It wraps around Science & Engineering West, with a new roofed space joining the two buildings.",
+        },
+        new Place
+        {
+            title = "Science & Engineering West",
+            objectName = "SEW_walls",
+            text1960s = "Science & Engineering West, a brick building on the corner of the lot.",
+            textToday = "Science & Engineering West is still standing. The CDRLC was built right up against it.",
+        },
+        new Place
+        {
+            title = "Harry W. Pearce Memorial Grove",
+            objectName = "SITE_grove_leaf",
+            text1960s = "The Harry W. Pearce Memorial Grove, a stand of trees with a path running through it, next to the lot.",
+            textToday = "The Harry W. Pearce Memorial Grove is still here, now right beside the CDRLC.",
+        },
+        new Place
+        {
+            title = "W Taylor St",
+            objectName = "SITE_taylor_road",
+            text1960s = "W Taylor St runs along the edge of the site, with a tree-lined median down the middle.",
+            textToday = "W Taylor St runs along the edge of the site, with a tree-lined median down the middle.",
+        },
+    };
+
     QuadEras quad;
     RectTransform layer;
     GameObject card;
@@ -73,6 +121,7 @@ public class QuadPointsOfInterest : MonoBehaviour
     void Start()
     {
         quad = GetComponent<QuadEras>();
+        places = PlacesFor(quad.site);
         foreach (Place place in places)
         {
             place.in1960s = FindLabelPosition(quad.model1960s.name, place.objectName, out place.local1960s);
@@ -91,8 +140,15 @@ public class QuadPointsOfInterest : MonoBehaviour
 
     void RefreshMarkerNames()
     {
+        // Each marker is as wide as its name, so long names stay full size.
         foreach (Place place in places)
-            UIBuilder.SetButtonText(place.marker, "(i) " + Title(place));
+        {
+            Text label = place.marker.GetComponentInChildren<Text>();
+            label.text = Title(place);
+            label.fontSize = label.resizeTextMaxSize;
+            float width = Mathf.Max(220f, label.preferredWidth + 52f + 32f);
+            ((RectTransform)place.marker.transform).sizeDelta = new Vector2(width, 76f);
+        }
     }
 
     void OnDestroy()
@@ -103,6 +159,7 @@ public class QuadPointsOfInterest : MonoBehaviour
             quad.Changed -= RefreshMarkerNames;
         }
         if (layer != null) Destroy(layer.gameObject);
+        if (card != null) Destroy(card);
     }
 
     // Keep each label over its building on screen.
@@ -191,7 +248,7 @@ public class QuadPointsOfInterest : MonoBehaviour
         bool hasPhoto = photo != null;
         cardPhoto.transform.parent.gameObject.SetActive(hasPhoto);
         // Only the 1960s archive photo needs a credit line.
-        cardCredit.gameObject.SetActive(hasPhoto && openPlace.photo == Photo.QuadForEra && !today);
+        UIBuilder.SetTagVisible(cardCredit, hasPhoto && openPlace.photo == Photo.QuadForEra && !today);
         if (hasPhoto)
         {
             cardPhoto.texture = photo;
@@ -211,33 +268,43 @@ public class QuadPointsOfInterest : MonoBehaviour
         foreach (Place place in places)
         {
             Place target = place;
-            place.marker = UIBuilder.CreateButton(layer, "Marker " + place.title, UIBuilder.Center, Vector2.zero, new Vector2(380, 76), 32);
-            place.marker.GetComponent<Image>().color = new Color(0.05f, 0.25f, 0.55f, 0.85f);
+            place.marker = UIBuilder.CreateButton(layer, "Marker " + place.title, UIBuilder.Center, Vector2.zero, new Vector2(400, 76), 30);
+            // An orange dot on the left marks it as something to tap.
+            Image dot = UIBuilder.CreateDot(place.marker.transform, "Dot", 18, UIBuilder.Accent);
+            dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            dot.rectTransform.anchoredPosition = new Vector2(34, 0);
+            Text label = place.marker.GetComponentInChildren<Text>();
+            label.rectTransform.offsetMin = new Vector2(52, 0);
             place.marker.onClick.AddListener(() => Open(target));
         }
 
         // The card is laid out from its top edge down.
-        Image panel = UIBuilder.CreatePanel(UIBuilder.Canvas, "InfoCard", UIBuilder.Center, Vector2.zero, new Vector2(940, 1260), new Color(0.08f, 0.08f, 0.08f, 0.92f));
+        Image panel = UIBuilder.CreateCard(UIBuilder.Canvas, "InfoCard", UIBuilder.Center, Vector2.zero, new Vector2(940, 1260));
         card = panel.gameObject;
         Vector2 top = UIBuilder.TopCenter;
 
-        Image photoFrame = UIBuilder.CreatePanel(card.transform, "PhotoFrame", top, new Vector2(0, -330), new Vector2(880, 600), Color.black);
-        cardPhoto = UIBuilder.CreateRawImage(photoFrame.transform, "Photo", UIBuilder.Center, Vector2.zero, new Vector2(880, 600));
+        Image photoFrame = UIBuilder.CreatePanel(card.transform, "PhotoFrame", top, new Vector2(0, -340), new Vector2(860, 600), UIBuilder.Soft);
+        UIBuilder.Rounded(photoFrame, 24f, false);
+        cardPhoto = UIBuilder.CreateRawImage(photoFrame.transform, "Photo", UIBuilder.Center, Vector2.zero, new Vector2(836, 576));
         photoFitter = cardPhoto.gameObject.AddComponent<AspectRatioFitter>();
         photoFitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        cardCredit = UIBuilder.CreateText(photoFrame.transform, "Credit", 26, new Vector2(1f, 0f), new Vector2(-150, 24), new Vector2(300, 40));
-        cardCredit.alignment = TextAnchor.MiddleRight;
+        cardCredit = UIBuilder.CreateTag(photoFrame.transform, "Credit", 24, new Vector2(1f, 0f), new Vector2(-120, 44), 50);
         cardCredit.text = "UIC Archives";
 
         // Title and text hang from the bottom so they sit under the photo
         // when there is one and fill the card when there isn't.
         Vector2 bottom = UIBuilder.BottomCenter;
-        cardTitle = UIBuilder.CreateText(card.transform, "Title", 54, bottom, new Vector2(0, 470), new Vector2(860, 80));
-        cardBody = UIBuilder.CreateText(card.transform, "Body", 36, bottom, new Vector2(0, 290), new Vector2(860, 280));
+        cardTitle = UIBuilder.CreateText(card.transform, "Title", 52, bottom, new Vector2(0, 470), new Vector2(860, 80));
+        cardTitle.fontStyle = FontStyle.Bold;
+        cardTitle.alignment = TextAnchor.MiddleLeft;
+        cardBody = UIBuilder.CreateText(card.transform, "Body", 34, bottom, new Vector2(0, 290), new Vector2(860, 280));
         cardBody.alignment = TextAnchor.UpperLeft;
+        cardBody.color = UIBuilder.Muted;
+        cardBody.lineSpacing = 1.1f;
 
-        Button close = UIBuilder.CreateButton(card.transform, "CloseButton", bottom, new Vector2(0, 85), new Vector2(300, 100), 38);
+        Button close = UIBuilder.CreateButton(card.transform, "CloseButton", bottom, new Vector2(0, 90), new Vector2(860, 100), 36);
         UIBuilder.SetButtonText(close, "Close");
+        UIBuilder.SetButtonStyle(close, UIBuilder.ButtonStyle.Primary);
         close.onClick.AddListener(Close);
 
         card.SetActive(false);

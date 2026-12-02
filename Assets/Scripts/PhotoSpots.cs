@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// "Find the photographer's spot": while standing inside the life-size model,
-// a hint leads you to where the Quad photos were taken. Stand there facing
-// the same way and the photo for the current era fades in over the model.
+// "Find the photographer's spot": while standing inside the life-size model
+// in today's view, a hint leads you to where today's Quad photo was taken.
+// Stand there facing the same way and the photo fades in over the model.
+// The 1960s photo was taken from high above the court, so it has no spot
+// on the ground and this is hidden in the 1960s view.
 // Added at runtime by QuadEras.
 public class PhotoSpots : MonoBehaviour
 {
@@ -14,12 +16,13 @@ public class PhotoSpots : MonoBehaviour
         public float yaw;           // facing, in degrees, in the same coordinates
     }
 
-    // The 1960s and present-day photos were taken from the same viewpoint.
-    // To set it: in the Editor, step inside, stand where the view matches the
-    // photo and press P, then paste the logged line here.
+    // Where today's photo was taken. To set it: in the Editor, step inside,
+    // stand where the view matches the photo and press P, then paste the
+    // logged line here.
     readonly Spot[] spots =
     {
-        new Spot { calibrated = false },
+        // Measured in the Editor on 2026-12-01, matching today's Quad photo.
+        new Spot { calibrated = true, position = new Vector3(24.01f, 0.99f, -14.70f), yaw = -52f },
     };
 
     const float NearDistance = 1.5f;   // meters, at life size
@@ -48,6 +51,8 @@ public class PhotoSpots : MonoBehaviour
     // Spot positions in the world, for the mini-map.
     public Vector3[] WorldPositions()
     {
+        if (!quad.ShowToday)
+            return new Vector3[0];
         Vector3[] positions = new Vector3[spots.Length];
         for (int i = 0; i < spots.Length; i++)
             positions[i] = WorldPosition(spots[i]);
@@ -73,8 +78,8 @@ public class PhotoSpots : MonoBehaviour
     void Update()
     {
         Camera view = Camera.main;
-        bool inside = QuadEras.IsInside && view != null && spots.Length > 0;
-        hint.gameObject.SetActive(inside);
+        bool inside = QuadEras.IsInside && quad.ShowToday && view != null && spots.Length > 0;
+        UIBuilder.SetTagVisible(hint, inside);
 
         float targetAlpha = 0f;
         if (inside)
@@ -103,7 +108,7 @@ public class PhotoSpots : MonoBehaviour
         }
 
         if (targetAlpha > 0f && photoGroup.alpha == 0f)
-            ShowPhotoForEra();
+            ShowTodayPhoto();
         photoGroup.alpha = Mathf.MoveTowards(photoGroup.alpha, targetAlpha, FadeSpeed * Time.deltaTime);
         photo.gameObject.SetActive(photoGroup.alpha > 0f);
 
@@ -146,14 +151,14 @@ public class PhotoSpots : MonoBehaviour
         return v;
     }
 
-    void ShowPhotoForEra()
+    void ShowTodayPhoto()
     {
-        Texture2D texture = quad.ShowToday ? quad.photoToday : quad.photo1960s;
+        Texture2D texture = quad.photoToday;
         if (texture == null)
             return;
         photo.texture = texture;
         photoFitter.aspectRatio = (float)texture.width / texture.height;
-        photoCaption.text = quad.ShowToday ? "Today" : "1960s  -  UIC Archives";
+        photoCaption.text = "Today";
     }
 
 #if UNITY_EDITOR
@@ -180,11 +185,12 @@ public class PhotoSpots : MonoBehaviour
         photoGroup = photo.gameObject.AddComponent<CanvasGroup>();
         photoGroup.alpha = 0f;
         photoGroup.blocksRaycasts = false;
-        photoCaption = UIBuilder.CreateText(photo.transform, "Caption", 34, new Vector2(0.5f, 0f), new Vector2(0, -30), new Vector2(1000, 50));
+        // Above the photo, so it doesn't sit behind the era name at the bottom.
+        photoCaption = UIBuilder.CreateTag(photo.transform, "Caption", 30, new Vector2(0.5f, 1f), new Vector2(0, 44), 60);
         photo.gameObject.SetActive(false);
 
-        hint = UIBuilder.CreateText(layer, "SpotHint", 40, UIBuilder.TopCenter, new Vector2(-200, -110), new Vector2(600, 70));
-        hint.alignment = TextAnchor.MiddleLeft;
-        hint.gameObject.SetActive(false);
+        // Above the era caption, clear of the mini-map in the top corner.
+        hint = UIBuilder.CreateTag(layer, "SpotHint", 34, UIBuilder.BottomCenter, new Vector2(0, 490), 72);
+        UIBuilder.SetTagVisible(hint, false);
     }
 }

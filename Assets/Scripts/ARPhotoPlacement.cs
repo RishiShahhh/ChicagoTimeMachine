@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
@@ -16,8 +18,20 @@ public class ARPhotoPlacement : MonoBehaviour
     public float minScaleMultiplier = 0.2f;
     public float maxScaleMultiplier = 250f;
 
+    // Places to choose from. With more than one, buttons at the top of the
+    // screen pick which model to place, or swap the one already on the table.
+    [Serializable]
+    public class Place
+    {
+        public string name;
+        public GameObject prefab;
+    }
+    public Place[] places = new Place[0];
+
     private GameObject placedPhoto;
     private Vector3 placedScale;
+    private Button[] placeButtons = new Button[0];
+    private RectTransform placeLayer;
 
     private static List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private static List<RaycastResult> uiHits = new List<RaycastResult>();
@@ -27,11 +41,62 @@ public class ARPhotoPlacement : MonoBehaviour
         Debug.Log("AR PHOTO PLACEMENT STARTED");
         Debug.Log("Raycast Manager assigned: " + (raycastManager != null));
         Debug.Log("Photo Prefab assigned: " + (photoPrefab != null));
+        CreatePlaceButtons();
+    }
+
+    void CreatePlaceButtons()
+    {
+        if (places.Length < 2)
+            return;
+
+        placeLayer = UIBuilder.CreateLayer("PlacePicker");
+        placeButtons = new Button[places.Length];
+        for (int i = 0; i < places.Length; i++)
+        {
+            Place place = places[i];
+            float x = (i - (places.Length - 1) / 2f) * 320f;
+            Button button = UIBuilder.CreateButton(placeLayer, "Place " + place.name, UIBuilder.TopCenter, new Vector2(x, -140), new Vector2(300, 90), 36);
+            UIBuilder.SetButtonText(button, place.name);
+            button.onClick.AddListener(() => ChoosePlace(place));
+            placeButtons[i] = button;
+        }
+        if (photoPrefab == null)
+            photoPrefab = places[0].prefab;
+        HighlightPlace();
+    }
+
+    // Use this place's model from now on, swapping out one already placed.
+    void ChoosePlace(Place place)
+    {
+        if (place.prefab == photoPrefab)
+            return;
+        photoPrefab = place.prefab;
+        HighlightPlace();
+
+        if (placedPhoto == null)
+            return;
+        Transform old = placedPhoto.transform;
+        float size = old.localScale.x / placedScale.x;
+        GameObject next = Instantiate(photoPrefab, old.position, old.rotation);
+        Destroy(placedPhoto);
+        placedPhoto = next;
+        placedScale = next.transform.localScale;
+        next.transform.localScale = placedScale * size;
+    }
+
+    void HighlightPlace()
+    {
+        for (int i = 0; i < places.Length; i++)
+            UIBuilder.SetButtonStyle(placeButtons[i], places[i].prefab == photoPrefab
+                ? UIBuilder.ButtonStyle.Selected
+                : UIBuilder.ButtonStyle.Secondary);
     }
 
     void Update()
     {
         // While standing inside the life-size model, keep it where it is.
+        if (placeLayer != null)
+            placeLayer.gameObject.SetActive(!QuadEras.IsInside);
         if (QuadEras.IsInside)
             return;
 

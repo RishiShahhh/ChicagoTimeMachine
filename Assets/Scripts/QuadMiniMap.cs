@@ -27,7 +27,7 @@ public class QuadMiniMap : MonoBehaviour
         mapCamera.transform.SetParent(transform, false);
         mapCamera.orthographic = true;
         mapCamera.clearFlags = CameraClearFlags.SolidColor;
-        mapCamera.backgroundColor = new Color(0.15f, 0.15f, 0.15f, 1f);
+        mapCamera.backgroundColor = UIBuilder.Soft;
         mapCamera.cullingMask = ~(1 << 5);   // everything except UI
         mapCamera.targetTexture = mapTexture;
         mapCamera.enabled = false;
@@ -115,19 +115,19 @@ public class QuadMiniMap : MonoBehaviour
         mapLayer = UIBuilder.CreateLayer("MiniMap");
         RectTransform layer = mapLayer;
 
-        Image border = UIBuilder.CreatePanel(layer, "MapBorder", UIBuilder.TopRight, new Vector2(-230, -260), new Vector2(MapSize + 16, MapSize + 70), UIBuilder.PanelColor);
-        Text title = UIBuilder.CreateText(border.transform, "MapTitle", 30, UIBuilder.TopCenter, new Vector2(0, -28), new Vector2(MapSize, 44));
+        Image border = UIBuilder.CreateCard(layer, "MapBorder", UIBuilder.TopRight, new Vector2(-250, -280), new Vector2(MapSize + 48, MapSize + 96));
+        Text title = UIBuilder.CreateText(border.transform, "MapTitle", 28, UIBuilder.TopCenter, new Vector2(0, -38), new Vector2(MapSize, 44));
         title.text = "Tap the map to jump";
+        title.fontStyle = FontStyle.Bold;
 
-        RawImage map = UIBuilder.CreateRawImage(border.transform, "Map", new Vector2(0.5f, 0f), new Vector2(0, MapSize / 2f + 8f), new Vector2(MapSize, MapSize));
+        RawImage map = UIBuilder.CreateRawImage(border.transform, "Map", new Vector2(0.5f, 0f), new Vector2(0, MapSize / 2f + 24f), new Vector2(MapSize, MapSize));
         map.texture = mapTexture;
         map.gameObject.AddComponent<MapTapHandler>().onTap = OnMapTapped;
         mapImage = (RectTransform)map.transform;
 
-        // A small arrow-like marker: a square rotated 45 degrees with a dot on top.
-        userDot = UIBuilder.CreatePanel(mapImage, "You", UIBuilder.Center, Vector2.zero, new Vector2(30, 30), new Color(0.2f, 0.6f, 1f)).rectTransform;
-        userDot.GetComponent<Image>().raycastTarget = false;
-        Image nose = UIBuilder.CreatePanel(userDot, "Facing", UIBuilder.TopCenter, new Vector2(0, 10), new Vector2(12, 22), Color.white);
+        // You: an orange dot with a black tick showing which way you face.
+        userDot = UIBuilder.CreateDot(mapImage, "You", 32, UIBuilder.Accent).rectTransform;
+        Image nose = UIBuilder.CreatePanel(userDot, "Facing", UIBuilder.TopCenter, new Vector2(0, 8), new Vector2(8, 22), UIBuilder.Ink);
         nose.raycastTarget = false;
 
         layer.gameObject.SetActive(false);
@@ -141,8 +141,7 @@ public class QuadMiniMap : MonoBehaviour
         spotDots = new RectTransform[count];
         for (int i = 0; i < count; i++)
         {
-            Image dot = UIBuilder.CreatePanel(mapImage, "PhotoSpot", UIBuilder.Center, Vector2.zero, new Vector2(24, 24), new Color(1f, 0.6f, 0.1f));
-            dot.raycastTarget = false;
+            Image dot = UIBuilder.CreateDot(mapImage, "PhotoSpot", 24, UIBuilder.Ink);
             spotDots[i] = dot.rectTransform;
         }
         userDot.SetAsLastSibling();

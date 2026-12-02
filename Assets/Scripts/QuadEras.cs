@@ -31,8 +31,20 @@ public class QuadEras : MonoBehaviour
     public Texture2D photoToday;
     public Texture2D libraryPlaque;
 
-    const string Caption1960s = "The Great Court";
-    const string CaptionPresentDay = "The UIC Quad";
+    // Names shown for this place. The defaults are the Quad's; the CDRLC
+    // prefab sets its own.
+    public string captionPast = "The Great Court";
+    public string captionToday = "The UIC Quad";
+    public string pastLabel = "1960s";
+    public string legendAdded = "Green: added since the 1960s";
+    public string legendRemoved = "Red: gone by today";
+
+    // Step Inside puts you in the middle of the parts whose names start with this.
+    public string centerPartPrefix = "LectureCenter";
+
+    // Which place this is: picks the info markers, and the photographer's
+    // spot is only on the Quad.
+    public QuadPointsOfInterest.Site site = QuadPointsOfInterest.Site.UICQuad;
     const float EraChangeSeconds = 0.8f;
     static readonly Color RemovedColor = new Color(1f, 0.25f, 0.2f);
     static readonly Color AddedColor = new Color(0.2f, 0.9f, 0.3f);
@@ -107,9 +119,10 @@ public class QuadEras : MonoBehaviour
         ApplyEra();
         UpdateLabels();
 
-        gameObject.AddComponent<QuadPointsOfInterest>();
         gameObject.AddComponent<QuadMiniMap>();
-        gameObject.AddComponent<PhotoSpots>();
+        gameObject.AddComponent<QuadPointsOfInterest>();
+        if (site == QuadPointsOfInterest.Site.UICQuad)
+            gameObject.AddComponent<PhotoSpots>();
     }
 
     void OnDestroy()
@@ -402,14 +415,15 @@ public class QuadEras : MonoBehaviour
     }
 
     // The Lecture Centers ring the court, so the middle of all their parts is
-    // the middle of the court. Falls back to the middle of the whole model.
+    // the middle of the court (centerPartPrefix picks the parts for other
+    // places). Falls back to the middle of the whole model.
     void FindCourtCenter()
     {
         Bounds ring = new Bounds();
         bool found = false;
         foreach (Renderer part in content.GetComponentsInChildren<Renderer>(true))
         {
-            if (!part.name.StartsWith("LectureCenter"))
+            if (!part.name.StartsWith(centerPartPrefix))
                 continue;
             if (!found) ring = part.bounds;
             else ring.Encapsulate(part.bounds);
@@ -460,14 +474,16 @@ public class QuadEras : MonoBehaviour
 
     void UpdateLabels()
     {
-        captionLabel.text = showToday ? CaptionPresentDay : Caption1960s;
-        UIBuilder.SetButtonText(eraButton, showToday ? "Show 1960s" : "Show Today");
+        captionLabel.text = showToday ? captionToday : captionPast;
+        UIBuilder.SetButtonText(eraButton, showToday ? "Show " + pastLabel : "Show Today");
         UIBuilder.SetButtonText(insideButton, IsInside ? "Back to Table" : "Step Inside");
         UIBuilder.SetButtonText(changesButton, highlighting ? "Hide Changes" : "Show Changes");
 
-        legendLabel.gameObject.SetActive(highlighting);
-        legendLabel.text = showToday ? "Green: added since the 1960s" : "Red: gone by today";
-        legendLabel.color = showToday ? AddedColor : RemovedColor;
+        UIBuilder.SetButtonStyle(changesButton, highlighting ? UIBuilder.ButtonStyle.Selected : UIBuilder.ButtonStyle.Secondary);
+
+        UIBuilder.SetTagVisible(legendLabel, highlighting);
+        legendLabel.text = showToday ? legendAdded : legendRemoved;
+        legendLabel.color = showToday ? UIBuilder.Success : UIBuilder.Danger;
     }
 
     static void CreateUI()
@@ -479,10 +495,11 @@ public class QuadEras : MonoBehaviour
         RectTransform layer = UIBuilder.CreateLayer("EraControls");
         Vector2 bottom = UIBuilder.BottomCenter;
         Vector2 buttonSize = new Vector2(330, 120);
-        legendLabel = UIBuilder.CreateText(layer, "ChangesLegend", 40, bottom, new Vector2(0, 380), new Vector2(1000, 70));
-        captionLabel = UIBuilder.CreateText(layer, "EraCaption", 56, bottom, new Vector2(0, 290), new Vector2(1000, 90));
+        legendLabel = UIBuilder.CreateTag(layer, "ChangesLegend", 34, bottom, new Vector2(0, 390), 70);
+        captionLabel = UIBuilder.CreateTag(layer, "EraCaption", 46, bottom, new Vector2(0, 290), 96);
         insideButton = UIBuilder.CreateButton(layer, "InsideButton", bottom, new Vector2(-350, 150), buttonSize, 38);
         changesButton = UIBuilder.CreateButton(layer, "ChangesButton", bottom, new Vector2(0, 150), buttonSize, 38);
         eraButton = UIBuilder.CreateButton(layer, "EraButton", bottom, new Vector2(350, 150), buttonSize, 38);
+        UIBuilder.SetButtonStyle(eraButton, UIBuilder.ButtonStyle.Primary);
     }
 }

@@ -1290,6 +1290,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ARPhotoPlacement
   raycastManager: {fileID: 221913600}
   photoPrefab: {fileID: 5100000000000000001, guid: 106974562cd248c2a80fdba4979e8555, type: 3}
+  places:
+  - name: UIC Quad
+    prefab: {fileID: 5100000000000000001, guid: 106974562cd248c2a80fdba4979e8555, type: 3}
+  - name: CDRLC
+    prefab: {fileID: 5100000000000000001, guid: dd396c2319ca4514b787998cb601bd87, type: 3}
 --- !u!4 &1139956567
 Transform:
   m_ObjectHideFlags: 0
