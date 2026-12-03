@@ -96,7 +96,7 @@ public class QuadPointsOfInterest : MonoBehaviour
         {
             title = "Engineering Research Facility",
             objectName = "ERF_roof",
-            text1960s = "The Engineering Research Facility, on W Taylor St, joined to the lab by a low white link.",
+            text1960s = "The Engineering Research Facility, on W Taylor St.",
             textToday = "The Engineering Research Facility, on W Taylor St. Lot 10 and a brick plaza sit between it and the CDRLC.",
         },
         new Place
