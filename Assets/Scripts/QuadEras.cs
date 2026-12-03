@@ -421,20 +421,61 @@ public class QuadEras : MonoBehaviour
 
         Physics.SyncTransforms();
 
-        float ground = transform.position.y;
+        // Taking the lowest surface under the phone could pick something below
+        // the visible ground (a hidden base, a slab underside), which left the
+        // user underground looking up at the floor's invisible back. Instead,
+        // pick the upward-facing surface under the phone that is closest to
+        // the site's main ground level.
+        float site = SiteGroundHeight();
+        float ground = site;
         bool found = false;
-        Vector3 top = new Vector3(camera.x, transform.position.y + 1000f, camera.z);
-        foreach (RaycastHit hit in Physics.RaycastAll(top, Vector3.down, 2000f))
+        foreach (RaycastHit hit in Physics.RaycastAll(RayTop(camera), Vector3.down, RayLength))
         {
-            if (!hit.transform.IsChildOf(transform))
+            if (!hit.transform.IsChildOf(transform) || hit.normal.y < 0.5f)
                 continue;
-            if (!found || hit.point.y < ground)
+            if (!found || Mathf.Abs(hit.point.y - site) < Mathf.Abs(ground - site))
             {
                 ground = hit.point.y;
                 found = true;
             }
         }
         return ground;
+    }
+
+    Vector3 RayTop(Vector3 point) => new Vector3(point.x, WorldBounds(content).max.y + 10f, point.z);
+    float RayLength => WorldBounds(content).size.y + 20f;
+
+    // The height most of the model's open ground sits at: look straight down
+    // on a grid across the model and take the most common height of the first
+    // upward-facing surface each ray meets.
+    float SiteGroundHeight()
+    {
+        Bounds all = WorldBounds(content);
+        var counts = new Dictionary<int, int>();
+        var sums = new Dictionary<int, float>();
+        const int Grid = 24;
+        float bucket = Mathf.Max(0.25f, all.size.y * 0.01f);
+        for (int i = 0; i < Grid; i++)
+        for (int j = 0; j < Grid; j++)
+        {
+            Vector3 p = new Vector3(Mathf.Lerp(all.min.x, all.max.x, (i + 0.5f) / Grid), 0f,
+                                    Mathf.Lerp(all.min.z, all.max.z, (j + 0.5f) / Grid));
+            float best = float.NegativeInfinity;
+            foreach (RaycastHit hit in Physics.RaycastAll(RayTop(p), Vector3.down, RayLength))
+                if (hit.transform.IsChildOf(transform) && hit.normal.y >= 0.5f && hit.point.y > best)
+                    best = hit.point.y;
+            if (float.IsNegativeInfinity(best))
+                continue;
+            int key = Mathf.RoundToInt(best / bucket);
+            counts.TryGetValue(key, out int n);
+            counts[key] = n + 1;
+            sums.TryGetValue(key, out float s);
+            sums[key] = s + best;
+        }
+        int top = 0, most = 0;
+        foreach (var pair in counts)
+            if (pair.Value > most) { most = pair.Value; top = pair.Key; }
+        return most > 0 ? sums[top] / most : all.min.y;
     }
 
     // ---------- Setup ----------
@@ -462,7 +503,10 @@ public class QuadEras : MonoBehaviour
     void FindCourtCenter()
     {
 
-        if (site == QuadPointsOfInterest.Site.CDRLC)
+        // Only the GLB models place their lookout object where it stands. Every
+        // part of an OBJ model has its pivot at the model's origin, so those
+        // are found by their bounds below.
+        if (HandMadeHighlights)
         {
             Transform lookout = instance1960s.transform.Find("SITE_lookout");
 
