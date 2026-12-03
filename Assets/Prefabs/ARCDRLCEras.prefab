@@ -44,8 +44,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c3212d0659d4287b4a34bcfa486ff54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuadEras
-  model1960s: {fileID: 3294511810921874616, guid: e8c4e41fca65546659ac887f3bf3f648, type: 3}
-  modelPresentDay: {fileID: 2501193947628071421, guid: 5085d38a8b8ea4548bd7c283364ad0a2, type: 3}
+  model1960s: {fileID: 919132149155446097, guid: 0deb65a6bd9c407ba192b90f43def5b5, type: 3}
+  modelPresentDay: {fileID: 919132149155446097, guid: 5d614c93c13f4780afac4e4ab77a14af, type: 3}
   tabletopWidth: 1
   phoneHeight: 1.5
   shadowCatcherShader: {fileID: 4800000, guid: f364ccb688ea4ecbbc4a5a4f6a7b9515, type: 3}

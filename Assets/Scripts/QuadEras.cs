@@ -209,11 +209,17 @@ public class QuadEras : MonoBehaviour
 
     // ---------- What changed ----------
 
+    // CDRLC models that carry their own Highlight_Removed / Highlight_Added
+    // objects (the GLB versions) show those and keep their own scale; other
+    // models are compared part by part like the Quad.
+    bool HandMadeHighlights => site == QuadPointsOfInterest.Site.CDRLC
+        && instance1960s != null && instance1960s.transform.Find("Highlight_Removed") != null;
+
     void ToggleChanges()
     {
         highlighting = !highlighting;
 
-        if (site == QuadPointsOfInterest.Site.CDRLC)
+        if (HandMadeHighlights)
         {
             Transform removed = instance1960s.transform.Find("Highlight_Removed");
             Transform added = instancePresentDay.transform.Find("Highlight_Added");
@@ -255,7 +261,7 @@ public class QuadEras : MonoBehaviour
     void FindChanges()
     {
 
-        if (site == QuadPointsOfInterest.Site.CDRLC)
+        if (HandMadeHighlights)
             return;
 
         List<Renderer> old = Parts(instance1960s);
@@ -327,7 +333,7 @@ public class QuadEras : MonoBehaviour
             // Grow to life size, then slide the model so the middle of the
             // court is right under the user.
             Vector3 camera = Camera.main.transform.position;
-            if (site == QuadPointsOfInterest.Site.CDRLC)
+            if (HandMadeHighlights)
             {
                 transform.localScale = Vector3.one * (100f / tabletopWidth);
             }
