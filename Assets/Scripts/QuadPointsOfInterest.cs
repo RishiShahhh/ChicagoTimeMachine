@@ -18,6 +18,8 @@ public class QuadPointsOfInterest : MonoBehaviour
         public string text1960s;
         public string textToday;
         public Photo photo;
+        public string photoName;    // a photo in Resources/PlacePhotos
+        public bool photoTodayOnly; // a present-day photo: hide it in the past view
         public Vector3 local1960s;  // label position relative to the placed model
         public Vector3 localToday;
         public bool in1960s, inToday;
@@ -56,6 +58,8 @@ public class QuadPointsOfInterest : MonoBehaviour
         {
             title = "Student Center East",
             objectName = "Student Center Base Frame",
+            photoName = "StudentCenterEast",
+            photoTodayOnly = true,
             text1960s = "The student center: food, student groups and events, a short walk from the court.",
             textToday = "Student Center East is still a hub for food, student groups and events.",
         },
@@ -82,13 +86,15 @@ public class QuadPointsOfInterest : MonoBehaviour
         new Place
         {
             title = "CDRLC",
-            objectName = "CDRLC_roof",
+            objectName = "CDRLC_label_spot",
+            photoName = "CDRLC",
             textToday = "The Computer Design Research and Learning Center was built on the old parking lot. It wraps around the west and south sides of the Science & Engineering Lab.",
         },
         new Place
         {
             title = "Science & Engineering Lab",
             objectName = "SEL_roof",
+            photoName = "ScienceEngineeringLab",
             text1960s = "The Science & Engineering Lab: brick walls, tall narrow windows and concrete columns under an overhanging top floor.",
             textToday = "The Science & Engineering Lab is still here. The CDRLC was built right up against its west and south sides.",
         },
@@ -96,6 +102,7 @@ public class QuadPointsOfInterest : MonoBehaviour
         {
             title = "Engineering Research Facility",
             objectName = "ERF_roof",
+            photoName = "EngineeringResearchFacility",
             text1960s = "The Engineering Research Facility, on W Taylor St.",
             textToday = "The Engineering Research Facility, on W Taylor St. Lot 10 and a brick plaza sit between it and the CDRLC.",
         },
@@ -103,8 +110,8 @@ public class QuadPointsOfInterest : MonoBehaviour
         {
             title = "Harry W. Pearce Memorial Grove",
             objectName = "SITE_grove_leaf",
-            text1960s = "The Harry W. Pearce Memorial Grove, a stand of trees with a path running through it, next to the lot.",
-            textToday = "The Harry W. Pearce Memorial Grove is still here, now right beside the CDRLC.",
+            text1960s = "The Harry W. Pearce Memorial Grove is a green space located next to the parking lot, connecting students to W Taylor St and local businesses.",
+            textToday = "The Harry W. Pearce Memorial Grove is a green space located next to the CDRLC, connecting students to W Taylor St and local businesses.",
         },
         new Place
         {
@@ -252,6 +259,8 @@ public class QuadPointsOfInterest : MonoBehaviour
         Texture2D photo = null;
         if (openPlace.photo == Photo.QuadForEra) photo = today ? quad.photoToday : quad.photo1960s;
         if (openPlace.photo == Photo.LibraryPlaque) photo = quad.libraryPlaque;
+        if (openPlace.photoName != null && (today || !openPlace.photoTodayOnly))
+            photo = Resources.Load<Texture2D>("PlacePhotos/" + openPlace.photoName);
         bool hasPhoto = photo != null;
         cardPhoto.transform.parent.gameObject.SetActive(hasPhoto);
         // Only the 1960s archive photo needs a credit line.
