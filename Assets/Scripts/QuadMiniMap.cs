@@ -7,12 +7,15 @@ using UnityEngine.UI;
 // tapping the map moves you to that spot. Added at runtime by QuadEras.
 public class QuadMiniMap : MonoBehaviour
 {
-    const float MapSize = 380f;   // on-screen size in reference pixels
+    // The map is sized to the model's shape, up to this box (reference pixels),
+    // so the model fills it instead of floating in empty space.
+    const float MaxWidth = 420f, MaxHeight = 520f;
 
     QuadEras quad;
     Camera mapCamera;
     RenderTexture mapTexture;
     RectTransform mapLayer;   // shown only while inside
+    RectTransform mapBorder;  // the white card around the map
     RectTransform mapImage;   // the map picture; dots are placed on it
     RectTransform userDot;
     RectTransform[] spotDots = new RectTransform[0];
@@ -22,7 +25,7 @@ public class QuadMiniMap : MonoBehaviour
     {
         quad = GetComponent<QuadEras>();
 
-        mapTexture = new RenderTexture(512, 512, 16);
+        mapTexture = new RenderTexture(768, 768, 16);
         mapCamera = new GameObject("MiniMapCamera").AddComponent<Camera>();
         mapCamera.transform.SetParent(transform, false);
         mapCamera.orthographic = true;
@@ -52,15 +55,45 @@ public class QuadMiniMap : MonoBehaviour
         if (!QuadEras.IsInside)
             return;
 
-        // Look straight down at the whole model, lined up with its rotation.
-        Bounds bounds = QuadEras.WorldBounds(quad.ActiveModel.transform);
-        float height = bounds.size.y + 10f;
+        // Measure the model along its own right and forward directions (not
+        // the world's), so a turned model doesn't get a bigger, emptier box.
+        Vector3 right = transform.right, forward = transform.forward;
+        float minR = float.MaxValue, maxR = float.MinValue, minF = float.MaxValue, maxF = float.MinValue;
+        float minY = float.MaxValue, maxY = float.MinValue;
+        foreach (MeshFilter mesh in quad.ActiveModel.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mesh.sharedMesh == null) continue;
+            Bounds b = mesh.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3(i & 1, (i >> 1) & 1, (i >> 2) & 1) * 2f - Vector3.one);
+                Vector3 p = mesh.transform.TransformPoint(corner);
+                float r = Vector3.Dot(p, right), f = Vector3.Dot(p, forward);
+                minR = Mathf.Min(minR, r); maxR = Mathf.Max(maxR, r);
+                minF = Mathf.Min(minF, f); maxF = Mathf.Max(maxF, f);
+                minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y);
+            }
+        }
+        if (minR > maxR)
+            return;
+        float width = (maxR - minR) * 1.02f, depth = (maxF - minF) * 1.02f;
+        Vector3 center = right * ((minR + maxR) / 2f) + forward * ((minF + maxF) / 2f);
+
+        // Look straight down, lined up with the model's rotation.
         mapCamera.transform.SetPositionAndRotation(
-            new Vector3(bounds.center.x, bounds.max.y + 10f, bounds.center.z),
-            Quaternion.LookRotation(Vector3.down, transform.forward));
-        mapCamera.orthographicSize = Mathf.Max(bounds.size.x, bounds.size.z) * 0.55f;
+            new Vector3(center.x, maxY + 10f, center.z),
+            Quaternion.LookRotation(Vector3.down, forward));
+        mapCamera.aspect = width / depth;
+        mapCamera.orthographicSize = depth / 2f;
         mapCamera.nearClipPlane = 0.1f;
-        mapCamera.farClipPlane = height + 20f;
+        mapCamera.farClipPlane = maxY - minY + 30f;
+
+        // Fit the picture to the model's shape and wrap the card around it.
+        float scale = Mathf.Min(MaxWidth / width, MaxHeight / depth);
+        Vector2 size = new Vector2(width * scale, depth * scale);
+        mapImage.sizeDelta = size;
+        mapImage.anchoredPosition = new Vector2(0f, size.y / 2f + 24f);
+        mapBorder.sizeDelta = size + new Vector2(48f, 96f);
 
         mapCamera.enabled = true;
         framesToRender = 2;
@@ -96,14 +129,15 @@ public class QuadMiniMap : MonoBehaviour
     {
         Vector3 viewport = mapCamera.WorldToViewportPoint(world);
         Vector2 clamped = new Vector2(Mathf.Clamp01(viewport.x), Mathf.Clamp01(viewport.y));
-        return (clamped - new Vector2(0.5f, 0.5f)) * MapSize;
+        return Vector2.Scale(clamped - new Vector2(0.5f, 0.5f), mapImage.rect.size);
     }
 
     // Tapped point on the map to a point on the ground at the user's height.
     void OnMapTapped(Vector2 screenPosition)
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(mapImage, screenPosition, null, out Vector2 local);
-        Vector2 viewport = local / MapSize + new Vector2(0.5f, 0.5f);
+        Vector2 size = mapImage.rect.size;
+        Vector2 viewport = new Vector2(local.x / size.x, local.y / size.y) + new Vector2(0.5f, 0.5f);
         Ray ray = mapCamera.ViewportPointToRay(new Vector3(viewport.x, viewport.y, 0f));
         Plane ground = new Plane(Vector3.up, Camera.main.transform.position);
         if (ground.Raycast(ray, out float distance))
@@ -115,12 +149,15 @@ public class QuadMiniMap : MonoBehaviour
         mapLayer = UIBuilder.CreateLayer("MiniMap");
         RectTransform layer = mapLayer;
 
-        Image border = UIBuilder.CreateCard(layer, "MapBorder", UIBuilder.TopRight, new Vector2(-250, -280), new Vector2(MapSize + 48, MapSize + 96));
-        Text title = UIBuilder.CreateText(border.transform, "MapTitle", 28, UIBuilder.TopCenter, new Vector2(0, -38), new Vector2(MapSize, 44));
+        // Pinned by its top-right corner so it grows left and down to fit the map.
+        Image border = UIBuilder.CreateCard(layer, "MapBorder", UIBuilder.TopRight, new Vector2(-36, -42), new Vector2(MaxWidth + 48, MaxHeight + 96));
+        mapBorder = border.rectTransform;
+        mapBorder.pivot = new Vector2(1f, 1f);
+        Text title = UIBuilder.CreateText(border.transform, "MapTitle", 28, UIBuilder.TopCenter, new Vector2(0, -38), new Vector2(MaxWidth, 44));
         title.text = "Tap the map to jump";
         title.fontStyle = FontStyle.Bold;
 
-        RawImage map = UIBuilder.CreateRawImage(border.transform, "Map", new Vector2(0.5f, 0f), new Vector2(0, MapSize / 2f + 24f), new Vector2(MapSize, MapSize));
+        RawImage map = UIBuilder.CreateRawImage(border.transform, "Map", new Vector2(0.5f, 0f), new Vector2(0, MaxHeight / 2f + 24f), new Vector2(MaxWidth, MaxHeight));
         map.texture = mapTexture;
         map.gameObject.AddComponent<MapTapHandler>().onTap = OnMapTapped;
         mapImage = (RectTransform)map.transform;
