@@ -57,5 +57,5 @@ MonoBehaviour:
   pastLabel: Parking Lot
   legendAdded: 'Green: the new CDRLC'
   legendRemoved: 'Red: gone when the CDRLC was built'
-  centerPartPrefix: SITE_lookout
+  centerPartPrefix: SITE_spawn
   site: 1
