@@ -76,21 +76,28 @@ public class QuadPointsOfInterest : MonoBehaviour
         new Place
         {
             title = "Parking Lot",
-            objectName = "LOT_asphalt",
-            text1960s = "Before the CDRLC, this corner of campus was a surface parking lot. Tap Show Changes to see what replaced it.",
+            objectName = "LOT_label_spot",
+            text1960s = "Before the CDRLC, an L of parking wrapped the west and south sides of the Science & Engineering Lab. Tap Show Changes to see what replaced it.",
         },
         new Place
         {
             title = "CDRLC",
             objectName = "CDRLC_roof",
-            textToday = "The Computer Design Research and Learning Center was built on the old parking lot. It wraps around Science & Engineering West, with a new roofed space joining the two buildings.",
+            textToday = "The Computer Design Research and Learning Center was built on the old parking lot. It wraps around the west and south sides of the Science & Engineering Lab.",
         },
         new Place
         {
-            title = "Science & Engineering West",
-            objectName = "SEW_walls",
-            text1960s = "Science & Engineering West, a brick building on the corner of the lot.",
-            textToday = "Science & Engineering West is still standing. The CDRLC was built right up against it.",
+            title = "Science & Engineering Lab",
+            objectName = "SEL_roof",
+            text1960s = "The Science & Engineering Lab: brick walls, tall narrow windows and concrete columns under an overhanging top floor.",
+            textToday = "The Science & Engineering Lab is still here. The CDRLC was built right up against its west and south sides.",
+        },
+        new Place
+        {
+            title = "Engineering Research Facility",
+            objectName = "ERF_roof",
+            text1960s = "The Engineering Research Facility, on W Taylor St, joined to the lab by a low white link.",
+            textToday = "The Engineering Research Facility, on W Taylor St. Lot 10 and a brick plaza sit between it and the CDRLC.",
         },
         new Place
         {
@@ -103,8 +110,8 @@ public class QuadPointsOfInterest : MonoBehaviour
         {
             title = "W Taylor St",
             objectName = "SITE_taylor_road",
-            text1960s = "W Taylor St runs along the edge of the site, with a tree-lined median down the middle.",
-            textToday = "W Taylor St runs along the edge of the site, with a tree-lined median down the middle.",
+            text1960s = "W Taylor St runs along the south edge of the site, with a tree-lined median down the middle.",
+            textToday = "W Taylor St runs along the south edge of the site, with a tree-lined median down the middle.",
         },
     };
 

@@ -67,6 +67,33 @@ Ka 0 0 0
 newmtl sew_concrete
 Kd 0.74 0.72 0.68
 Ka 0 0 0
+newmtl sel_roof
+Kd 0.47 0.42 0.36
+Ka 0 0 0
+newmtl sel_seam
+Kd 0.36 0.32 0.28
+Ka 0 0 0
+newmtl rtu
+Kd 0.66 0.67 0.68
+Ka 0 0 0
+newmtl con_white
+Kd 0.90 0.90 0.88
+Ka 0 0 0
+newmtl sky
+Kd 0.55 0.66 0.74
+Ka 0 0 0
+newmtl erf_brick
+Kd 0.55 0.35 0.27
+Ka 0 0 0
+newmtl erf_roof
+Kd 0.30 0.29 0.28
+Ka 0 0 0
+newmtl erf_glass
+Kd 0.16 0.20 0.26
+Ka 0 0 0
+newmtl brick_paving
+Kd 0.70 0.47 0.38
+Ka 0 0 0
 newmtl cdrlc_stone
 Kd 0.95 0.95 0.93
 Ka 0 0 0
